@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODM Loadout Builder — Pro Edition</title>
+  <meta name="description" content="Build and optimize your Call of Duty Mobile loadouts with our premium interactive weapon builder, stats analyzer, and perk selector." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep:    #07080f;
+      --bg-base:    #0d0e1a;
+      --bg-card:    #12141f;
+      --bg-card2:   #1a1c2e;
+      --bg-hover:   #1f2236;
+      --border:     rgba(255,255,255,0.07);
+      --border-glow: rgba(255,107,0,0.35);
+      --orange:     #ff6b00;
+      --orange-lt:  #ff8c3a;
+      --gold:       #ffd700;
+      --gold-lt:    #ffe657;
+      --cyan:       #00d4ff;
+      --green:      #39ff6b;
+      --red:        #ff3b5c;
+      --text:       #dde1f0;
+      --text-dim:   #6b7090;
+      --text-muted: #3d4060;
+      --glow-o:     0 0 20px rgba(255,107,0,0.4);
+      --glow-c:     0 0 20px rgba(0,212,255,0.4);
+      --radius:     12px;
+      --radius-sm:  8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── ANIMATED BG ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(255,107,0,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 80% 80%, rgba(0,212,255,0.05) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7,8,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .header-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem; font-weight: 900;
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    .logo span { font-size: 0.65rem; display: block; letter-spacing: 4px; opacity: 0.7; margin-top: -4px; }
+    nav { display: flex; gap: 4px; }
+    .nav-btn {
+      background: none; border: 1px solid transparent;
+      color: var(--text-dim); font-family: 'Rajdhani', sans-serif;
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 1px;
+      padding: 6px 16px; border-radius: 6px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--orange); border-color: var(--border-glow);
+      background: rgba(255,107,0,0.08);
+    }
+    .badge {
+      background: linear-gradient(135deg, var(--orange), var(--gold));
+      color: #000; font-size: 0.6rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px;
+      font-family: 'Orbitron', monospace; letter-spacing: 1px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center; padding: 60px 24px 40px;
+      position: relative; z-index: 1;
+    }
+    .hero-tag {
+      display: inline-block; font-family: 'Rajdhani', sans-serif;
+      font-size: 0.75rem; letter-spacing: 4px; font-weight: 600;
+      color: var(--orange); border: 1px solid var(--border-glow);
+      padding: 4px 16px; border-radius: 20px; margin-bottom: 20px;
+      background: rgba(255,107,0,0.08);
+    }
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, var(--orange) 50%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      color: var(--text-dim); font-size: 1rem; max-width: 500px; margin: 0 auto 32px;
+    }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 40px; flex-wrap: wrap;
+    }
+    .hstat { text-align: center; }
+    .hstat-val {
+      font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--orange), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hstat-label { font-size: 0.7rem; letter-spacing: 2px; color: var(--text-dim); margin-top: 4px; }
+
+    /* ── MAIN LAYOUT ── */
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 24px 80px; position: relative; z-index: 1; }
+    .grid-main { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+
+    /* ── PANELS ── */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .panel:hover { border-color: rgba(255,107,0,0.2); }
+    .panel-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.02);
+    }
+    .panel-head h3 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.8rem; letter-spacing: 3px; font-weight: 700;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+    .panel-icon { font-size: 1rem; }
+    .panel-body { padding: 20px; }
+
+    /* ── WEAPON CLASS SELECTOR ── */
+    .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .class-btn {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 8px;
+      text-align: center; cursor: pointer; transition: all 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .class-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--orange), var(--gold));
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .class-btn:hover::after { opacity: 0.08; }
+    .class-btn.active {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 1px rgba(255,107,0,0.3), var(--glow-o);
+    }
+    .class-btn.active::after { opacity: 0.12; }
+    .class-btn .icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+    .class-btn .label {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.7rem;
+      font-weight: 700; letter-spacing: 1px; color: var(--text-dim);
+      transition: color 0.25s;
+    }
+    .class-btn.active .label, .class-btn:hover .label { color: var(--orange); }
+
+    /* ── WEAPON LIST ── */
+    .weapon-list { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+    .weapon-item {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .weapon-item:hover { border-color: rgba(255,107,0,0.3); background: var(--bg-hover); }
+    .weapon-item.active { border-color: var(--orange); background: rgba(255,107,0,0.08); }
+    .weapon-item .w-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .weapon-item .w-info { flex: 1; min-width: 0; }
+    .weapon-item .w-name {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.9rem;
+      font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .weapon-item .w-tier {
+      font-size: 0.65rem; letter-spacing: 1px; color: var(--text-dim);
+    }
+    .weapon-item .w-badge {
+      font-size: 0.6rem; padding: 2px 6px; border-radius: 4px;
+      font-weight: 700; font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+    }
+    .tier-s { background: rgba(255,215,0,0.15); color: var(--gold); }
+    .tier-a { background: rgba(0,212,255,0.15); color: var(--cyan); }
+    .tier-b { background: rgba(57,255,107,0.12); color: var(--green); }
+
+    /* ── RIGHT PANEL ── */
+    .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── LOADOUT CARD ── */
+    .loadout-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .loadout-hero {
+      background: linear-gradient(135deg, #0f1020 0%, #1a0d00 100%);
+      padding: 32px 28px;
+      display: flex; align-items: center; gap: 28px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .loadout-hero::before {
+      content: '';
+      position: absolute; right: -40px; top: -40px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(255,107,0,0.15) 0%, transparent 70%);
+    }
+    .weapon-3d {
+      font-size: 5rem; line-height: 1;
+      filter: drop-shadow(0 0 20px rgba(255,107,0,0.5));
+      animation: float 3s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .weapon-meta { flex: 1; }
+    .weapon-meta h2 {
+      font-family: 'Orbitron', monospace; font-size: 1.6rem; font-weight: 900;
+      background: linear-gradient(90deg, #fff, var(--orange));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .weapon-meta .class-tag {
+      font-size: 0.7rem; letter-spacing: 3px; color: var(--orange);
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    }
+    .weapon-meta .overall-score {
+      margin-top: 12px; display: flex; align-items: baseline; gap: 6px;
+    }
+    .score-num {
+      font-family: 'Orbitron', monospace; font-size: 2.5rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--orange), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .score-label { font-size: 0.75rem; color: var(--text-dim); }
+
+    /* ── STATS BARS ── */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 28px; }
+    .stat-row { }
+    .stat-label-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .stat-name {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.75rem;
+      font-weight: 700; letter-spacing: 2px; color: var(--text-dim);
+    }
+    .stat-val {
+      font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700;
+      color: var(--text);
+    }
+    .stat-bar-track {
+      height: 6px; background: rgba(255,255,255,0.05);
+      border-radius: 10px; overflow: hidden;
+    }
+    .stat-bar-fill {
+      height: 100%; border-radius: 10px;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bar-damage { background: linear-gradient(90deg, #ff3b5c, #ff6b00); }
+    .bar-range  { background: linear-gradient(90deg, #ff6b00, #ffd700); }
+    .bar-fire   { background: linear-gradient(90deg, #00d4ff, #7b5ea7); }
+    .bar-accuracy { background: linear-gradient(90deg, #39ff6b, #00d4ff); }
+    .bar-mobility { background: linear-gradient(90deg, #ffd700, #39ff6b); }
+    .bar-control  { background: linear-gradient(90deg, #7b5ea7, #ff3b5c); }
+
+    /* ── ATTACHMENTS ── */
+    .attachments-section { padding: 0 28px 24px; }
+    .attach-title {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.75rem;
+      font-weight: 700; letter-spacing: 3px; color: var(--text-dim);
+      margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .attach-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .attach-slot {
+      background: var(--bg-card2); border: 1px dashed var(--border);
+      border-radius: var(--radius-sm); padding: 12px 8px;
+      text-align: center; cursor: pointer; transition: all 0.25s;
+      position: relative;
+    }
+    .attach-slot:hover { border-color: var(--orange); background: var(--bg-hover); }
+    .attach-slot.filled { border-style: solid; border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.05); }
+    .attach-slot .slot-icon { font-size: 1.4rem; margin-bottom: 6px; display: block; }
+    .attach-slot .slot-type { font-size: 0.6rem; letter-spacing: 1px; color: var(--text-dim); font-weight: 600; }
+    .attach-slot .slot-name { font-size: 0.65rem; color: var(--cyan); font-weight: 600; margin-top: 2px; display: none; }
+    .attach-slot.filled .slot-name { display: block; }
+    .attach-slot .slot-plus { font-size: 1.2rem; color: var(--text-muted); display: block; }
+    .attach-slot.filled .slot-plus { display: none; }
+
+    /* ── PERKS & EQUIPMENT ── */
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .perk-section { }
+    .section-title {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.75rem;
+      font-weight: 700; letter-spacing: 3px; color: var(--text-dim);
+      margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .perk-grid { display: flex; flex-direction: column; gap: 8px; }
+    .perk-item {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+    }
+    .perk-item:hover { border-color: rgba(255,107,0,0.3); }
+    .perk-item.selected { border-color: var(--orange); background: rgba(255,107,0,0.08); }
+    .perk-item .p-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .perk-item .p-name {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.8rem;
+      font-weight: 700; color: var(--text);
+    }
+    .perk-item .p-desc { font-size: 0.6rem; color: var(--text-dim); margin-top: 1px; }
+
+    /* ── KILLSTREAK ── */
+    .ks-grid { display: flex; gap: 8px; }
+    .ks-item {
+      flex: 1; background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 8px;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .ks-item:hover { border-color: var(--gold); }
+    .ks-item.selected { border-color: var(--gold); background: rgba(255,215,0,0.08); }
+    .ks-item .ks-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+    .ks-item .ks-name { font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; color: var(--text-dim); }
+    .ks-item .ks-kills {
+      font-family: 'Orbitron', monospace; font-size: 0.8rem;
+      color: var(--gold); margin-top: 4px; font-weight: 700;
+    }
+    .ks-item.selected .ks-name { color: var(--gold); }
+
+    /* ── TABS ── */
+    .tab-bar { display: flex; gap: 4px; padding: 16px 20px 0; }
+    .tab-btn {
+      background: none; border: none; cursor: pointer;
+      font-family: 'Rajdhani', sans-serif; font-size: 0.8rem;
+      font-weight: 700; letter-spacing: 2px; color: var(--text-dim);
+      padding: 8px 16px; border-radius: 6px 6px 0 0;
+      border: 1px solid transparent; border-bottom: none;
+      transition: all 0.2s; position: relative;
+    }
+    .tab-btn.active {
+      color: var(--orange); background: var(--bg-card);
+      border-color: var(--border); border-bottom-color: var(--bg-card);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── SAVE BTN ── */
+    .save-row { display: flex; gap: 12px; padding: 0 28px 24px; }
+    .btn-primary {
+      flex: 1; padding: 14px; border: none;
+      background: linear-gradient(135deg, var(--orange), #ff4400);
+      color: #fff; font-family: 'Rajdhani', sans-serif;
+      font-size: 0.9rem; font-weight: 700; letter-spacing: 2px;
+      border-radius: var(--radius-sm); cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 4px 20px rgba(255,107,0,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255,107,0,0.5);
+    }
+    .btn-secondary {
+      padding: 14px 20px; border: 1px solid var(--border);
+      background: var(--bg-card2); color: var(--text-dim);
+      font-family: 'Rajdhani', sans-serif; font-size: 0.85rem;
+      font-weight: 700; letter-spacing: 2px;
+      border-radius: var(--radius-sm); cursor: pointer; transition: all 0.25s;
+    }
+    .btn-secondary:hover { border-color: var(--border-glow); color: var(--orange); }
+
+    /* ── COMPARE RADAR ── */
+    .radar-wrap { padding: 20px; display: flex; justify-content: center; }
+    canvas#radarChart { max-width: 280px; max-height: 280px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 30px; right: 30px; z-index: 999;
+      background: var(--bg-card2); border: 1px solid var(--border-glow);
+      border-radius: 10px; padding: 14px 20px;
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 600;
+      box-shadow: var(--glow-o); transform: translateY(80px); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── PULSE DOT ── */
+    .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); flex-shrink: 0;
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px); z-index: 200;
+      display: none; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border-glow);
+      border-radius: 16px; padding: 28px; width: 90%; max-width: 480px;
+      box-shadow: var(--glow-o);
+      animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(0.9) translateY(20px)} to{opacity:1;transform:none} }
+    .modal h3 {
+      font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700;
+      color: var(--orange); margin-bottom: 16px;
+    }
+    .attach-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .attach-option {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .attach-option:hover { border-color: var(--cyan); background: rgba(0,212,255,0.05); }
+    .attach-option .ao-name { font-family: 'Rajdhani',sans-serif; font-weight: 700; font-size: 0.85rem; }
+    .attach-option .ao-effect { font-size: 0.65rem; color: var(--cyan); margin-top: 2px; }
+    .modal-close {
+      background: none; border: 1px solid var(--border); color: var(--text-dim);
+      padding: 8px 20px; border-radius: 6px; cursor: pointer;
+      font-family: 'Rajdhani',sans-serif; font-weight: 700; font-size: 0.8rem;
+      margin-top: 16px; transition: all 0.2s;
+    }
+    .modal-close:hover { border-color: var(--border-glow); color: var(--orange); }
+
+    /* ── SECTION DIVIDER ── */
+    .section-sep { height: 1px; background: var(--border); margin: 0 28px; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,107,0,0.3); border-radius: 10px; }
+
+    /* ── ANNOUNCE BAR ── */
+    .announce-bar {
+      background: linear-gradient(90deg, #0a0010, #1a0500, #0a0010);
+      border-bottom: 1px solid rgba(255,107,0,0.3);
+      padding: 8px 0; overflow: hidden;
+      position: relative; z-index: 101;
+    }
+    .announce-track {
+      display: flex; gap: 60px;
+      animation: marquee 28s linear infinite;
+      white-space: nowrap; width: max-content;
+    }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .announce-item {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: 'Rajdhani', sans-serif; font-size: 0.8rem;
+      font-weight: 700; letter-spacing: 2px;
+    }
+    .announce-item a {
+      color: var(--orange); text-decoration: none; transition: color 0.2s;
+    }
+    .announce-item a:hover { color: var(--gold); }
+    .announce-sep {
+      color: rgba(255,107,0,0.3); font-size: 1.2rem; margin: 0 10px;
+    }
+
+    /* ── CREATOR BADGE (header) ── */
+    .creator-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,107,0,0.08); border: 1px solid rgba(255,107,0,0.25);
+      border-radius: 20px; padding: 5px 12px; cursor: pointer;
+      text-decoration: none; transition: all 0.25s;
+    }
+    .creator-chip:hover { background: rgba(255,107,0,0.15); border-color: var(--orange); }
+    .creator-chip .av {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 900; color: #000;
+      font-family: 'Orbitron', monospace;
+    }
+    .creator-chip .cname {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.75rem;
+      font-weight: 700; letter-spacing: 1px; color: var(--orange);
+    }
+    .creator-chip .csub { font-size: 0.55rem; color: var(--text-dim); letter-spacing: 1px; }
+
+    /* ── SOCIAL SIDEBAR ── */
+    .social-sidebar {
+      position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+      z-index: 90; display: flex; flex-direction: column; gap: 2px;
+    }
+    .soc-btn {
+      display: flex; align-items: center; gap: 0;
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-right: none; border-radius: 8px 0 0 8px;
+      padding: 10px 10px; cursor: pointer; text-decoration: none;
+      transition: all 0.3s; overflow: hidden;
+      width: 44px;
+    }
+    .soc-btn:hover { width: 180px; border-color: var(--border-glow); }
+    .soc-btn .soc-icon { font-size: 1.1rem; flex-shrink: 0; min-width: 24px; text-align: center; }
+    .soc-btn .soc-label {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.72rem;
+      font-weight: 700; letter-spacing: 1px; white-space: nowrap;
+      opacity: 0; transition: opacity 0.2s; margin-left: 8px;
+    }
+    .soc-btn:hover .soc-label { opacity: 1; }
+    .soc-yt  { border-left-color: rgba(255,0,0,0.4); }
+    .soc-yt:hover  { background: rgba(255,0,0,0.12); border-color: rgba(255,0,0,0.5); }
+    .soc-yt  .soc-label { color: #ff4444; }
+    .soc-tg1 { border-left-color: rgba(0,136,204,0.4); }
+    .soc-tg1:hover { background: rgba(0,136,204,0.12); border-color: rgba(0,136,204,0.5); }
+    .soc-tg1 .soc-label { color: #29b6f6; }
+    .soc-tg2 { border-left-color: rgba(255,107,0,0.4); }
+    .soc-tg2:hover { background: rgba(255,107,0,0.12); border-color: rgba(255,107,0,0.5); }
+    .soc-tg2 .soc-label { color: var(--orange); }
+    .soc-tg3 { border-left-color: rgba(57,255,107,0.4); }
+    .soc-tg3:hover { background: rgba(57,255,107,0.12); border-color: rgba(57,255,107,0.5); }
+    .soc-tg3 .soc-label { color: var(--green); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #07080f;
+      border-top: 1px solid rgba(255,107,0,0.2);
+      margin-top: 60px; position: relative; z-index: 1;
+    }
+    .footer-glow {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange), var(--gold), var(--orange), transparent);
+    }
+    .footer-inner {
+      max-width: 1400px; margin: 0 auto;
+      padding: 48px 24px 32px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px; margin-bottom: 40px;
+    }
+    .footer-brand .fb-logo {
+      font-family: 'Orbitron', monospace; font-size: 1.3rem; font-weight: 900;
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .footer-brand .fb-sub {
+      font-size: 0.7rem; letter-spacing: 3px; color: var(--text-dim);
+      font-family: 'Rajdhani', sans-serif; font-weight: 600; margin-bottom: 16px;
+    }
+    .footer-brand p { font-size: 0.82rem; color: var(--text-dim); line-height: 1.6; max-width: 260px; }
+    .footer-col h4 {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.7rem;
+      font-weight: 700; letter-spacing: 3px; color: var(--orange);
+      margin-bottom: 16px; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,107,0,0.2);
+    }
+    .footer-link {
+      display: flex; align-items: flex-start; gap: 10px;
+      text-decoration: none; margin-bottom: 14px;
+      padding: 10px 12px; border-radius: 8px; border: 1px solid transparent;
+      transition: all 0.25s;
+    }
+    .footer-link:hover {
+      background: rgba(255,255,255,0.03);
+      border-color: var(--border-glow);
+    }
+    .footer-link .fl-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .footer-link .fl-name {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.85rem;
+      font-weight: 700; color: var(--text); display: block;
+    }
+    .footer-link .fl-url {
+      font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.5px;
+      margin-top: 2px; display: block; word-break: break-all;
+    }
+    .footer-link.yt  .fl-name { color: #ff5555; }
+    .footer-link.tg1 .fl-name { color: #29b6f6; }
+    .footer-link.tg2 .fl-name { color: var(--orange); }
+    .footer-link.tg3 .fl-name { color: var(--green); }
+    .footer-bottom {
+      border-top: 1px solid var(--border); padding-top: 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-copy {
+      font-size: 0.75rem; color: var(--text-dim);
+      font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+    }
+    .footer-copy span { color: var(--orange); }
+    .footer-socials { display: flex; gap: 8px; }
+    .fsoc {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-card2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; text-decoration: none; transition: all 0.2s;
+    }
+    .fsoc:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .grid-main { grid-template-columns: 1fr; }
+      .bottom-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .social-sidebar { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+      .attach-slots { grid-template-columns: repeat(3, 1fr); }
+      .hero h1 { font-size: 1.8rem; }
+      .class-grid { grid-template-columns: repeat(3, 1fr); }
+      .footer-grid { grid-template-columns: 1fr; }
+      .creator-chip .csub { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+  <div class="announce-track">
+    <span class="announce-item">📺 <a href="https://youtube.com/@thegaming.professor?si=B6FASUwX1XngsVPQ" target="_blank">YouTube: @ThGaming.Professor</a></span>
+    <span class="announce-sep">✦</span>
+    <span class="announce-item">✈️ <a href="https://t.me/thegamingprofessor" target="_blank">Telegram: @TheGamingProfessor</a></span>
+    <span class="announce-sep">✦</span>
+    <span class="announce-item">🔫 <a href="https://t.me/codmconfigofficials" target="_blank">CODM Config Channel</a></span>
+    <span class="announce-sep">✦</span>
+    <span class="announce-item">⚡ <a href="https://t.me/ProfessorDeltaForceMobile" target="_blank">Delta Force Mobile Config</a></span>
+    <span class="announce-sep">✦</span>
+    <!-- duplicate for seamless loop -->
+    <span class="announce-item">📺 <a href="https://youtube.com/@thegaming.professor?si=B6FASUwX1XngsVPQ" target="_blank">YouTube: @ThGaming.Professor</a></span>
+    <span class="announce-sep">✦</span>
+    <span class="announce-item">✈️ <a href="https://t.me/thegamingprofessor" target="_blank">Telegram: @TheGamingProfessor</a></span>
+    <span class="announce-sep">✦</span>
+    <span class="announce-item">🔫 <a href="https://t.me/codmconfigofficials" target="_blank">CODM Config Channel</a></span>
+    <span class="announce-sep">✦</span>
+    <span class="announce-item">⚡ <a href="https://t.me/ProfessorDeltaForceMobile" target="_blank">Delta Force Mobile Config</a></span>
+    <span class="announce-sep">✦</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      CODM<span>LOADOUT BUILDER</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" id="navBuild" onclick="switchNav('Build')">⚔️ BUILD</button>
+      <button class="nav-btn" id="navCompare" onclick="switchNav('Compare')">📊 STATS</button>
+      <button class="nav-btn" id="navSaved" onclick="switchNav('Saved')">💾 SAVED</button>
+    </nav>
+    <a class="creator-chip" href="https://youtube.com/@thegaming.professor?si=B6FASUwX1XngsVPQ" target="_blank">
+      <div class="av">GP</div>
+      <div>
+        <div class="cname">THE GAMING PROFESSOR</div>
+        <div class="csub">▶ YOUTUBE • ✈ TELEGRAM</div>
+      </div>
+    </a>
+  </div>
+</header>
+
+<!-- SOCIAL SIDEBAR -->
+<div class="social-sidebar">
+  <a class="soc-btn soc-yt" href="https://youtube.com/@thegaming.professor?si=B6FASUwX1XngsVPQ" target="_blank">
+    <span class="soc-icon">📺</span>
+    <span class="soc-label">YouTube Channel</span>
+  </a>
+  <a class="soc-btn soc-tg1" href="https://t.me/thegamingprofessor" target="_blank">
+    <span class="soc-icon">✈️</span>
+    <span class="soc-label">Main Telegram</span>
+  </a>
+  <a class="soc-btn soc-tg2" href="https://t.me/codmconfigofficials" target="_blank">
+    <span class="soc-icon">🔫</span>
+    <span class="soc-label">CODM Configs</span>
+  </a>
+  <a class="soc-btn soc-tg3" href="https://t.me/ProfessorDeltaForceMobile" target="_blank">
+    <span class="soc-icon">⚡</span>
+    <span class="soc-label">Delta Force</span>
+  </a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">🎮 CALL OF DUTY: MOBILE</div>
+  <h1>LOADOUT<br>BUILDER</h1>
+  <p>Craft the perfect class. Dominate every match. Analyze, optimize, and share your pro loadouts.</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-val">50+</div><div class="hstat-label">WEAPONS</div></div>
+    <div class="hstat"><div class="hstat-val">5</div><div class="hstat-label">ATTACH SLOTS</div></div>
+    <div class="hstat"><div class="hstat-val">∞</div><div class="hstat-label">LOADOUTS</div></div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<div class="container" id="pageBuild">
+  <div class="grid-main">
+
+    <!-- LEFT: Weapon Selector -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-icon">🔫</span>
+          <h3>WEAPON CLASS</h3>
+        </div>
+        <div class="panel-body">
+          <div class="class-grid" id="classGrid"></div>
+          <div class="weapon-list" id="weaponList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Loadout Builder -->
+    <div class="right-col">
+
+      <!-- Weapon Card -->
+      <div class="loadout-card" id="loadoutCard">
+        <div class="loadout-hero">
+          <div class="weapon-3d" id="weaponEmoji">🔫</div>
+          <div class="weapon-meta">
+            <div class="class-tag" id="weaponClassTag">ASSAULT RIFLE</div>
+            <h2 id="weaponName">AK-47</h2>
+            <div class="overall-score">
+              <span class="score-num" id="overallScore">87</span>
+              <span class="score-label">OVERALL RATING</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="section-sep"></div>
+
+        <!-- Attachments -->
+        <div class="attachments-section">
+          <div class="attach-title">⚙️ &nbsp;GUNSMITH — 5 ATTACHMENTS</div>
+          <div class="attach-slots" id="attachSlots"></div>
+        </div>
+        <div class="section-sep"></div>
+
+        <!-- Save Row -->
+        <div class="save-row">
+          <button class="btn-primary" onclick="saveLoadout()">💾 SAVE LOADOUT</button>
+          <button class="btn-secondary" onclick="randomize()">🎲 RANDOM</button>
+          <button class="btn-secondary" onclick="shareLoadout()">🔗 SHARE</button>
+        </div>
+      </div>
+
+      <!-- Perks & Killstreaks -->
+      <div class="loadout-card">
+        <div class="bottom-grid" style="padding:24px 28px;gap:24px;">
+          <!-- Perk 1 -->
+          <div>
+            <div class="section-title">🟢 PERK 1</div>
+            <div class="perk-grid" id="perk1Grid"></div>
+          </div>
+          <!-- Perk 2 -->
+          <div>
+            <div class="section-title">🔵 PERK 2</div>
+            <div class="perk-grid" id="perk2Grid"></div>
+          </div>
+          <!-- Perk 3 -->
+          <div>
+            <div class="section-title">🔴 PERK 3</div>
+            <div class="perk-grid" id="perk3Grid"></div>
+          </div>
+        </div>
+
+        <div class="section-sep"></div>
+
+        <!-- Killstreaks -->
+        <div style="padding:20px 28px 24px;">
+          <div class="section-title">🎯 KILLSTREAKS</div>
+          <div class="ks-grid" id="ksGrid"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- STATS PAGE -->
+<div class="container" id="pageCompare" style="display:none;">
+  <div class="panel" style="max-width:700px;margin:0 auto;">
+    <div class="panel-head"><span class="panel-icon">📊</span><h3>WEAPON STATS RADAR</h3></div>
+    <div class="radar-wrap">
+      <canvas id="radarChart" width="320" height="320"></canvas>
+    </div>
+    <div style="padding:0 24px 24px;">
+      <div class="stats-grid" id="compareStats" style="grid-template-columns:1fr 1fr 1fr;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SAVED PAGE -->
+<div class="container" id="pageSaved" style="display:none;">
+  <div id="savedList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;"></div>
+  <div id="savedEmpty" style="text-align:center;padding:80px 20px;color:var(--text-dim);font-family:'Rajdhani',sans-serif;letter-spacing:2px;">
+    <div style="font-size:3rem;margin-bottom:16px;">📭</div>
+    <div style="font-size:1rem;font-weight:700;">NO SAVED LOADOUTS YET</div>
+    <div style="font-size:0.8rem;margin-top:8px;opacity:0.6;">Build and save your first loadout!</div>
+  </div>
+</div>
+
+<!-- ATTACHMENT MODAL -->
+<div class="modal-overlay" id="attachModal">
+  <div class="modal">
+    <h3 id="modalTitle">🔧 SELECT ATTACHMENT</h3>
+    <div class="attach-options" id="attachOptions"></div>
+    <button class="modal-close" onclick="closeModal()">✕ CANCEL</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="pulse"></div>
+  <span id="toastMsg">Loadout saved!</span>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const CLASSES = [
+  { id:'ar',    label:'AR',      icon:'🪖', name:'Assault Rifle' },
+  { id:'smg',   label:'SMG',     icon:'💨', name:'Sub Machine Gun' },
+  { id:'sniper',label:'SNIPER',  icon:'🎯', name:'Sniper Rifle' },
+  { id:'lmg',   label:'LMG',     icon:'🔥', name:'Light Machine Gun' },
+  { id:'shotgun',label:'SHOTGUN',icon:'💥', name:'Shotgun' },
+  { id:'pistol', label:'PISTOL', icon:'🔫', name:'Pistol' },
+];
+
+const WEAPONS = {
+  ar: [
+    { name:'AK-47',    emoji:'🪖', tier:'S', stats:{damage:85,range:75,fire:62,accuracy:70,mobility:58,control:60} },
+    { name:'M13',      emoji:'⚡', tier:'S', stats:{damage:68,range:80,fire:82,accuracy:84,mobility:72,control:78} },
+    { name:'CR-56 AMAX',emoji:'🔥',tier:'A', stats:{damage:90,range:72,fire:58,accuracy:66,mobility:60,control:55} },
+    { name:'Grau 5.56', emoji:'🎖️',tier:'A', stats:{damage:72,range:85,fire:72,accuracy:88,mobility:70,control:80} },
+    { name:'AS VAL',    emoji:'🌀',tier:'B', stats:{damage:78,range:55,fire:88,accuracy:72,mobility:75,control:68} },
+  ],
+  smg: [
+    { name:'MAC-10',   emoji:'💨', tier:'S', stats:{damage:65,range:45,fire:95,accuracy:62,mobility:90,control:55} },
+    { name:'CBR4',     emoji:'⚡', tier:'S', stats:{damage:70,range:55,fire:88,accuracy:75,mobility:85,control:70} },
+    { name:'PP19 Bizon',emoji:'🌪️',tier:'A', stats:{damage:68,range:50,fire:78,accuracy:70,mobility:80,control:72} },
+    { name:'QQ9',      emoji:'💫', tier:'B', stats:{damage:72,range:48,fire:75,accuracy:68,mobility:82,control:65} },
+  ],
+  sniper: [
+    { name:'DL Q33',   emoji:'🎯', tier:'S', stats:{damage:99,range:98,fire:25,accuracy:92,mobility:40,control:85} },
+    { name:'Locus',    emoji:'💎', tier:'S', stats:{damage:95,range:95,fire:30,accuracy:90,mobility:45,control:82} },
+    { name:'Arctic .50',emoji:'❄️',tier:'A', stats:{damage:92,range:92,fire:28,accuracy:88,mobility:42,control:80} },
+    { name:'ZRG 20mm', emoji:'🔭', tier:'A', stats:{damage:98,range:99,fire:22,accuracy:94,mobility:35,control:78} },
+  ],
+  lmg: [
+    { name:'PKM',      emoji:'🔥', tier:'A', stats:{damage:82,range:80,fire:55,accuracy:72,mobility:40,control:65} },
+    { name:'Holger-26',emoji:'🌟', tier:'S', stats:{damage:78,range:78,fire:62,accuracy:78,mobility:50,control:72} },
+    { name:'M4LMG',    emoji:'💣', tier:'B', stats:{damage:80,range:75,fire:58,accuracy:70,mobility:45,control:68} },
+  ],
+  shotgun: [
+    { name:'KRM-262',  emoji:'💥', tier:'S', stats:{damage:95,range:30,fire:42,accuracy:55,mobility:65,control:60} },
+    { name:'BY15',     emoji:'💢', tier:'A', stats:{damage:90,range:25,fire:38,accuracy:50,mobility:70,control:55} },
+    { name:'HS0405',   emoji:'🌋', tier:'B', stats:{damage:88,range:35,fire:45,accuracy:58,mobility:68,control:58} },
+  ],
+  pistol: [
+    { name:'.50 GS',   emoji:'🔫', tier:'A', stats:{damage:85,range:45,fire:55,accuracy:65,mobility:95,control:62} },
+    { name:'MW11',     emoji:'⚡', tier:'B', stats:{damage:72,range:40,fire:70,accuracy:68,mobility:98,control:68} },
+    { name:'J358',     emoji:'🎲', tier:'B', stats:{damage:80,range:42,fire:48,accuracy:60,mobility:96,control:58} },
+  ],
+};
+
+const ATTACHMENTS = {
+  Muzzle: [
+    { name:'Monolithic Suppressor', effect:'+Range +Silence -ADS' },
+    { name:'OWC Light Compensator', effect:'+Control +Accuracy' },
+    { name:'Strike Compensator',    effect:'+Control -Mobility' },
+    { name:'MIP Light Flash Guard', effect:'+ADS Speed' },
+  ],
+  Barrel: [
+    { name:'OWC Ranger',        effect:'+Damage Range +Bullet Velocity' },
+    { name:'YKM Integral Barrel',effect:'+Range +Accuracy' },
+    { name:'MIP Extended Barrel',effect:'+Damage Range' },
+    { name:'RTC Light Barrel',  effect:'+Mobility +ADS Speed' },
+  ],
+  Stock: [
+    { name:'No Stock',          effect:'+Mobility +ADS -Accuracy' },
+    { name:'Ranger Stock',      effect:'+Accuracy +Control' },
+    { name:'MIP Strike Stock',  effect:'+Stability' },
+    { name:'YKM Lightweight Stock', effect:'+Mobility' },
+  ],
+  Laser: [
+    { name:'OWC Laser - Tactical', effect:'+Accuracy +ADS Speed' },
+    { name:'MIP Laser 5MW',       effect:'+Accuracy visible' },
+    { name:'Crosshairs Laser',    effect:'+Hip Fire Accuracy' },
+  ],
+  Grip: [
+    { name:'Granulated Grip Tape', effect:'+Control +Accuracy' },
+    { name:'RTC Steady Grip Tape',effect:'+Stability' },
+    { name:'Stippled Grip Tape',  effect:'+ADS Speed' },
+    { name:'Rubberized Grip Tape',effect:'+Control' },
+  ],
+};
+
+const PERKS1 = [
+  { name:'Fast Recover',    icon:'❤️', desc:'Recover health faster' },
+  { name:'Lightweight',     icon:'🏃', desc:'+10% movement speed' },
+  { name:'Flak Jacket',     icon:'🛡️', desc:'Reduce explosive damage' },
+  { name:'Persistence',     icon:'🔗', desc:'Keep killstreak progress' },
+];
+const PERKS2 = [
+  { name:'Toughness',       icon:'💪', desc:'Reduce flinch when shot' },
+  { name:'Cold Blooded',    icon:'❄️', desc:'Avoid AI targeting' },
+  { name:'Ghost',           icon:'👻', desc:'Hidden from UAV' },
+  { name:'Vulture',         icon:'🦅', desc:'Pick up ammo from kills' },
+];
+const PERKS3 = [
+  { name:'Dead Silence',    icon:'🔇', desc:'Quieter footsteps' },
+  { name:'Alert',           icon:'📡', desc:'Know when enemy aims at you' },
+  { name:'Hardline',        icon:'⬆️', desc:'Killstreaks need -1 kill' },
+  { name:'Shrapnel',        icon:'💥', desc:'Spawn with extra lethal' },
+];
+const KILLSTREAKS = [
+  { name:'UAV',        icon:'🛸', kills:3  },
+  { name:'Care Pkg',   icon:'📦', kills:5  },
+  { name:'VTOL',       icon:'✈️', kills:8  },
+  { name:'Nuke',       icon:'☢️', kills:20 },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let state = {
+  classId: 'ar',
+  weaponIdx: 0,
+  attachments: { Muzzle:null, Barrel:null, Stock:null, Laser:null, Grip:null },
+  perk1: 0, perk2: 0, perk3: 0,
+  ks: [0, 1, 2],
+  savedLoadouts: JSON.parse(localStorage.getItem('codmLoadouts') || '[]'),
+  modalSlot: null,
+};
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  buildClassGrid();
+  buildWeaponList();
+  buildAttachSlots();
+  buildPerks();
+  buildKillstreaks();
+  updateWeaponCard();
+  renderSaved();
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function switchNav(page) {
+  ['Build','Compare','Saved'].forEach(p => {
+    document.getElementById('page'+p).style.display = p===page ? '' : 'none';
+    document.getElementById('nav'+p).classList.toggle('active', p===page);
+  });
+  if (page === 'Compare') drawRadar();
+  if (page === 'Saved')   renderSaved();
+}
+
+// ── CLASS GRID ────────────────────────────────────────────────────────────────
+function buildClassGrid() {
+  const el = document.getElementById('classGrid');
+  el.innerHTML = CLASSES.map((c,i) => `
+    <div class="class-btn ${c.id===state.classId?'active':''}" onclick="selectClass('${c.id}')">
+      <span class="icon">${c.icon}</span>
+      <span class="label">${c.label}</span>
+    </div>
+  `).join('');
+}
+
+function selectClass(id) {
+  state.classId = id;
+  state.weaponIdx = 0;
+  state.attachments = { Muzzle:null, Barrel:null, Stock:null, Laser:null, Grip:null };
+  buildClassGrid();
+  buildWeaponList();
+  buildAttachSlots();
+  updateWeaponCard();
+}
+
+// ── WEAPON LIST ───────────────────────────────────────────────────────────────
+function buildWeaponList() {
+  const list = WEAPONS[state.classId];
+  const el = document.getElementById('weaponList');
+  el.innerHTML = list.map((w, i) => `
+    <div class="weapon-item ${i===state.weaponIdx?'active':''}" onclick="selectWeapon(${i})">
+      <span class="w-icon">${w.emoji}</span>
+      <div class="w-info">
+        <div class="w-name">${w.name}</div>
+        <div class="w-tier">TIER</div>
+      </div>
+      <span class="w-badge tier-${w.tier.toLowerCase()}">${w.tier}</span>
+    </div>
+  `).join('');
+}
+
+function selectWeapon(idx) {
+  state.weaponIdx = idx;
+  state.attachments = { Muzzle:null, Barrel:null, Stock:null, Laser:null, Grip:null };
+  buildWeaponList();
+  buildAttachSlots();
+  updateWeaponCard();
+}
+
+// ── WEAPON CARD ───────────────────────────────────────────────────────────────
+function getWeapon() { return WEAPONS[state.classId][state.weaponIdx]; }
+function getClass()  { return CLASSES.find(c => c.id === state.classId); }
+
+function updateWeaponCard() {
+  const w = getWeapon();
+  const c = getClass();
+  document.getElementById('weaponEmoji').textContent   = w.emoji;
+  document.getElementById('weaponName').textContent    = w.name;
+  document.getElementById('weaponClassTag').textContent = c.name.toUpperCase();
+  document.getElementById('overallScore').textContent  = calcOverall(w.stats);
+  buildStatBars(w.stats);
+  buildAttachSlots();
+  if (document.getElementById('pageCompare').style.display !== 'none') drawRadar();
+}
+
+function calcOverall(s) {
+  return Math.round((s.damage + s.range + s.fire + s.accuracy + s.mobility + s.control) / 6);
+}
+
+// ── STAT BARS ─────────────────────────────────────────────────────────────────
+const STAT_DEFS = [
+  { key:'damage',   label:'DAMAGE',   bar:'bar-damage'  },
+  { key:'range',    label:'RANGE',    bar:'bar-range'   },
+  { key:'fire',     label:'FIRE RATE',bar:'bar-fire'    },
+  { key:'accuracy', label:'ACCURACY', bar:'bar-accuracy'},
+  { key:'mobility', label:'MOBILITY', bar:'bar-mobility'},
+  { key:'control',  label:'CONTROL',  bar:'bar-control' },
+];
+
+function buildStatBars(stats) {
+  const el = document.getElementById('statsGrid');
+  el.innerHTML = STAT_DEFS.map(d => `
+    <div class="stat-row">
+      <div class="stat-label-row">
+        <span class="stat-name">${d.label}</span>
+        <span class="stat-val">${stats[d.key]}</span>
+      </div>
+      <div class="stat-bar-track">
+        <div class="stat-bar-fill ${d.bar}" style="width:${stats[d.key]}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── ATTACHMENTS ───────────────────────────────────────────────────────────────
+const SLOT_ICONS = { Muzzle:'🔇', Barrel:'🔩', Stock:'📐', Laser:'🔦', Grip:'✊' };
+
+function buildAttachSlots() {
+  const el = document.getElementById('attachSlots');
+  el.innerHTML = Object.keys(ATTACHMENTS).map(slot => {
+    const filled = state.attachments[slot];
+    return `
+      <div class="attach-slot ${filled?'filled':''}" onclick="openModal('${slot}')">
+        <span class="slot-icon">${SLOT_ICONS[slot]}</span>
+        <div class="slot-type">${slot.toUpperCase()}</div>
+        <div class="slot-name">${filled ? filled.name.split(' ')[0]+'...' : ''}</div>
+        <span class="slot-plus">＋</span>
+      </div>`;
+  }).join('');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(slot) {
+  state.modalSlot = slot;
+  document.getElementById('modalTitle').textContent = `🔧 ${slot.toUpperCase()} ATTACHMENT`;
+  const opts = ATTACHMENTS[slot];
+  document.getElementById('attachOptions').innerHTML = opts.map((o,i) => `
+    <div class="attach-option" onclick="selectAttach(${i})">
+      <div class="ao-name">${o.name}</div>
+      <div class="ao-effect">${o.effect}</div>
+    </div>
+  `).join('');
+  document.getElementById('attachModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('attachModal').classList.remove('open');
+  state.modalSlot = null;
+}
+
+function selectAttach(idx) {
+  if (!state.modalSlot) return;
+  state.attachments[state.modalSlot] = ATTACHMENTS[state.modalSlot][idx];
+  closeModal();
+  buildAttachSlots();
+  showToast(`✅ ${state.modalSlot} equipped!`);
+}
+
+// ── PERKS ─────────────────────────────────────────────────────────────────────
+function buildPerks() {
+  renderPerkGroup('perk1Grid', PERKS1, 'perk1');
+  renderPerkGroup('perk2Grid', PERKS2, 'perk2');
+  renderPerkGroup('perk3Grid', PERKS3, 'perk3');
+}
+function renderPerkGroup(elId, perks, stateKey) {
+  const el = document.getElementById(elId);
+  el.innerHTML = perks.map((p,i) => `
+    <div class="perk-item ${state[stateKey]===i?'selected':''}" onclick="selectPerk('${stateKey}',${i},'${elId}')">
+      <span class="p-icon">${p.icon}</span>
+      <div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-desc">${p.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function selectPerk(key, idx, elId) {
+  state[key] = idx;
+  const arr = key==='perk1'?PERKS1:key==='perk2'?PERKS2:PERKS3;
+  renderPerkGroup(elId, arr, key);
+}
+
+// ── KILLSTREAKS ───────────────────────────────────────────────────────────────
+function buildKillstreaks() {
+  const el = document.getElementById('ksGrid');
+  el.innerHTML = KILLSTREAKS.map((k,i) => `
+    <div class="ks-item ${state.ks.includes(i)?'selected':''}" onclick="toggleKS(${i})">
+      <span class="ks-icon">${k.icon}</span>
+      <div class="ks-name">${k.name}</div>
+      <div class="ks-kills">${k.kills} KILLS</div>
+    </div>
+  `).join('');
+}
+function toggleKS(idx) {
+  if (state.ks.includes(idx)) {
+    if (state.ks.length > 1) state.ks = state.ks.filter(k=>k!==idx);
+  } else {
+    if (state.ks.length < 3) state.ks.push(idx);
+    else { state.ks.shift(); state.ks.push(idx); }
+  }
+  buildKillstreaks();
+}
+
+// ── SAVE / SHARE / RANDOM ─────────────────────────────────────────────────────
+function saveLoadout() {
+  const w = getWeapon();
+  const entry = {
+    id: Date.now(),
+    weapon: w.name,
+    emoji: w.emoji,
+    classId: state.classId,
+    className: getClass().name,
+    score: calcOverall(w.stats),
+    attachments: { ...state.attachments },
+    perks: [PERKS1[state.perk1].name, PERKS2[state.perk2].name, PERKS3[state.perk3].name],
+    ks: state.ks.map(i => KILLSTREAKS[i].name),
+  };
+  state.savedLoadouts.unshift(entry);
+  localStorage.setItem('codmLoadouts', JSON.stringify(state.savedLoadouts));
+  showToast('💾 Loadout saved!');
+}
+
+function shareLoadout() {
+  const w = getWeapon();
+  const text = `🎮 CODM Loadout: ${w.name}\nScore: ${calcOverall(w.stats)}\nPerks: ${[PERKS1[state.perk1].name, PERKS2[state.perk2].name, PERKS3[state.perk3].name].join(', ')}`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('🔗 Copied to clipboard!'));
+  } else { showToast('🔗 Share link ready!'); }
+}
+
+function randomize() {
+  const weapons = WEAPONS[state.classId];
+  state.weaponIdx = Math.floor(Math.random() * weapons.length);
+  const slots = Object.keys(ATTACHMENTS);
+  slots.forEach(s => {
+    const opts = ATTACHMENTS[s];
+    state.attachments[s] = opts[Math.floor(Math.random() * opts.length)];
+  });
+  state.perk1 = Math.floor(Math.random()*PERKS1.length);
+  state.perk2 = Math.floor(Math.random()*PERKS2.length);
+  state.perk3 = Math.floor(Math.random()*PERKS3.length);
+  buildWeaponList();
+  buildPerks();
+  updateWeaponCard();
+  showToast('🎲 Random loadout generated!');
+}
+
+// ── SAVED ─────────────────────────────────────────────────────────────────────
+function renderSaved() {
+  const list = document.getElementById('savedList');
+  const empty = document.getElementById('savedEmpty');
+  const loadouts = JSON.parse(localStorage.getItem('codmLoadouts') || '[]');
+  if (!loadouts.length) { list.innerHTML=''; empty.style.display=''; return; }
+  empty.style.display = 'none';
+  list.innerHTML = loadouts.map(l => `
+    <div class="loadout-card" style="cursor:default;">
+      <div class="loadout-hero" style="padding:20px 20px;">
+        <div style="font-size:3rem;filter:drop-shadow(0 0 12px rgba(255,107,0,0.4))">${l.emoji}</div>
+        <div>
+          <div style="font-size:0.65rem;letter-spacing:3px;color:var(--orange);font-family:'Rajdhani',sans-serif;font-weight:700;">${l.className.toUpperCase()}</div>
+          <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:900;background:linear-gradient(90deg,#fff,var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${l.weapon}</div>
+          <div style="font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${l.score} <span style="font-size:0.65rem;color:var(--text-dim);font-family:'Inter',sans-serif;">RATING</span></div>
+        </div>
+      </div>
+      <div style="padding:12px 16px;border-top:1px solid var(--border);">
+        <div style="font-size:0.65rem;letter-spacing:2px;color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-weight:700;margin-bottom:6px;">PERKS</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${l.perks.map(p=>`<span style="font-size:0.65rem;padding:2px 8px;background:rgba(255,107,0,0.1);border:1px solid rgba(255,107,0,0.2);border-radius:4px;color:var(--orange);font-weight:600;">${p}</span>`).join('')}
+        </div>
+        <div style="margin-top:10px;font-size:0.65rem;letter-spacing:2px;color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-weight:700;margin-bottom:6px;">KILLSTREAKS</div>
+        <div style="display:flex;gap:6px;">
+          ${l.ks.map(k=>`<span style="font-size:0.65rem;padding:2px 8px;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.2);border-radius:4px;color:var(--gold);font-weight:600;">${k}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── RADAR CHART ───────────────────────────────────────────────────────────────
+function drawRadar() {
+  const canvas = document.getElementById('radarChart');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const cx = w/2, cy = h/2, r = Math.min(w,h)*0.38;
+  const weapon = getWeapon();
+  const labels = ['DMG','RNG','FIRE','ACC','MOB','CTRL'];
+  const values = [
+    weapon.stats.damage/100, weapon.stats.range/100, weapon.stats.fire/100,
+    weapon.stats.accuracy/100, weapon.stats.mobility/100, weapon.stats.control/100
+  ];
+  const n = labels.length;
+  ctx.clearRect(0,0,w,h);
+
+  // Grid
+  for (let ring=1; ring<=5; ring++) {
+    ctx.beginPath();
+    for (let i=0;i<n;i++) {
+      const angle = (Math.PI*2/n)*i - Math.PI/2;
+      const x = cx + (r*ring/5)*Math.cos(angle);
+      const y = cy + (r*ring/5)*Math.sin(angle);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = `rgba(255,255,255,${ring===5?0.15:0.06})`;
+    ctx.lineWidth = ring===5?1:0.5;
+    ctx.stroke();
+  }
+
+  // Axes
+  for (let i=0;i<n;i++) {
+    const angle = (Math.PI*2/n)*i - Math.PI/2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+r*Math.cos(angle), cy+r*Math.sin(angle));
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Data polygon
+  ctx.beginPath();
+  for (let i=0;i<n;i++) {
+    const angle = (Math.PI*2/n)*i - Math.PI/2;
+    const x = cx + r*values[i]*Math.cos(angle);
+    const y = cy + r*values[i]*Math.sin(angle);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+  grad.addColorStop(0,'rgba(255,107,0,0.5)');
+  grad.addColorStop(1,'rgba(255,215,0,0.1)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = '#ff6b00';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#ff6b00';
+  ctx.shadowBlur = 10;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Dots
+  for (let i=0;i<n;i++) {
+    const angle = (Math.PI*2/n)*i - Math.PI/2;
+    const x = cx + r*values[i]*Math.cos(angle);
+    const y = cy + r*values[i]*Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle = '#ffd700';
+    ctx.shadowColor = '#ffd700';
+    ctx.shadowBlur = 8;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Labels
+  ctx.font = 'bold 11px Rajdhani,sans-serif';
+  ctx.fillStyle = 'rgba(200,200,220,0.9)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i=0;i<n;i++) {
+    const angle = (Math.PI*2/n)*i - Math.PI/2;
+    const lx = cx + (r+22)*Math.cos(angle);
+    const ly = cy + (r+22)*Math.sin(angle);
+    ctx.fillText(labels[i], lx, ly);
+  }
+
+  // Compare stats
+  const cs = document.getElementById('compareStats');
+  cs.innerHTML = STAT_DEFS.map(d => `
+    <div class="stat-row">
+      <div class="stat-label-row">
+        <span class="stat-name">${d.label}</span>
+        <span class="stat-val">${weapon.stats[d.key]}</span>
+      </div>
+      <div class="stat-bar-track">
+        <div class="stat-bar-fill ${d.bar}" style="width:${weapon.stats[d.key]}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close modal on overlay click
+document.getElementById('attachModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// GO
+init();
+</script>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-glow"></div>
+  <div class="footer-inner">
+    <div class="footer-grid">
+
+      <!-- Brand -->
+      <div class="footer-brand">
+        <div class="fb-logo">THE GAMING PROFESSOR</div>
+        <div class="fb-sub">CODM LOADOUT BUILDER</div>
+        <p>Your ultimate source for CODM configs, loadouts, and gaming content. Build smarter. Play harder. Dominate every match.</p>
+        <div style="margin-top:20px;display:flex;gap:8px;">
+          <a class="fsoc" href="https://youtube.com/@thegaming.professor?si=B6FASUwX1XngsVPQ" target="_blank">📺</a>
+          <a class="fsoc" href="https://t.me/thegamingprofessor" target="_blank">✈️</a>
+          <a class="fsoc" href="https://t.me/codmconfigofficials" target="_blank">🔫</a>
+          <a class="fsoc" href="https://t.me/ProfessorDeltaForceMobile" target="_blank">⚡</a>
+        </div>
+      </div>
+
+      <!-- YouTube -->
+      <div class="footer-col">
+        <h4>📺 YOUTUBE</h4>
+        <a class="footer-link yt" href="https://youtube.com/@thegaming.professor?si=B6FASUwX1XngsVPQ" target="_blank">
+          <span class="fl-icon">▶️</span>
+          <div>
+            <span class="fl-name">Professor</span>
+            <span class="fl-url">youtube.com/@thegaming.professor</span>
+          </div>
+        </a>
+        <div style="font-size:0.72rem;color:var(--text-dim);line-height:1.7;padding:0 4px;">
+          🎬 Configs &amp; Setups<br>
+          🏆 Tips &amp; Strategies<br>
+          📱 Mobile Gaming Content
+        </div>
+      </div>
+
+      <!-- Telegram -->
+      <div class="footer-col">
+        <h4>✈️ TELEGRAM</h4>
+        <a class="footer-link tg1" href="https://t.me/thegamingprofessor" target="_blank">
+          <span class="fl-icon">👑</span>
+          <div>
+            <span class="fl-name">Main Channel</span>
+            <span class="fl-url">t.me/thegamingprofessor</span>
+          </div>
+        </a>
+        <a class="footer-link tg2" href="https://t.me/codmconfigofficials" target="_blank">
+          <span class="fl-icon">🔫</span>
+          <div>
+            <span class="fl-name">CODM Config</span>
+            <span class="fl-url">t.me/codmconfigofficials</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Delta Force -->
+      <div class="footer-col">
+        <h4>⚡ DELTA FORCE</h4>
+        <a class="footer-link tg3" href="https://t.me/ProfessorDeltaForceMobile" target="_blank">
+          <span class="fl-icon">🎖️</span>
+          <div>
+            <span class="fl-name">Delta Force Mobile</span>
+            <span class="fl-url">t.me/ProfessorDeltaForceMobile</span>
+          </div>
+        </a>
+        <div style="font-size:0.72rem;color:var(--text-dim);line-height:1.7;padding:0 4px;">
+          ⚙️ Exclusive Configs<br>
+          🎯 Pro Settings<br>
+          📲 Join for updates!
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="footer-bottom">
+      <div class="footer-copy">
+        © 2025 <span>The Gaming Professor</span> · Built with ❤️ for CODM Community
+      </div>
+      <div class="footer-copy" style="display:flex;gap:20px;">
+        <a href="https://youtube.com/@thegaming.professor?si=B6FASUwX1XngsVPQ" target="_blank" style="color:var(--orange);text-decoration:none;font-size:0.75rem;">YouTube</a>
+        <a href="https://t.me/thegamingprofessor" target="_blank" style="color:var(--orange);text-decoration:none;font-size:0.75rem;">Telegram</a>
+        <a href="https://t.me/codmconfigofficials" target="_blank" style="color:var(--orange);text-decoration:none;font-size:0.75rem;">CODM Config</a>
+        <a href="https://t.me/ProfessorDeltaForceMobile" target="_blank" style="color:var(--orange);text-decoration:none;font-size:0.75rem;">Delta Force</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
